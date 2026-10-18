@@ -1,0 +1,71 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+      - run: pytest --cov=contractguard --cov-report=term-missing --cov-fail-under=90
+      - name: Build the sdist and wheel (proves the package metadata is valid)
+        if: matrix.python == '3.12'
+        run: python -m pip install build && python -m build
+
+  playground:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python playground/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: playground-site
+          path: playground/site
+
+  action:
+    # dogfood: the composite action must pass clean data and fail the planted problems
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Clean data passes
+        uses: ./
+        with:
+          contract: examples/contracts/orders.yml
+          data: examples/data/orders_clean.csv examples/data/orders_sample.jsonl
+          format: markdown
+          junit-file: contract-report.xml
+          warn-only: "false"
+        env:
+          CONTRACT_GUARD_AS_OF: "2026-10-18T00:00:00+00:00"
+      - name: Broken data fails
+        id: broken
+        continue-on-error: true
+        uses: ./
+        with:
+          contract: examples/contracts/orders.yml
+          data: examples/data/orders_broken.csv
+        env:
+          CONTRACT_GUARD_AS_OF: "2026-10-18T00:00:00+00:00"
+      - name: The broken run must have failed
+        run: test "${{ steps.broken.outputs.passed }}" = "false"

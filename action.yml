@@ -1,0 +1,60 @@
+name: "Data Contract Guard"
+description: "Validate data files against a YAML data contract and fail the job when the data breaks it."
+author: "Ashok Reddy"
+branding:
+  icon: "shield"
+  color: "green"
+inputs:
+  contract:
+    description: "Path to the contract YAML"
+    required: true
+  data:
+    description: "Data file(s) to validate, space separated (.csv .tsv .parquet .jsonl .json)"
+    required: true
+  format:
+    description: "Report format printed to the log: text, json, markdown or junit"
+    default: "text"
+  junit-file:
+    description: "Optional path to also write a JUnit XML report (for test-report actions)"
+    default: ""
+  warn-only:
+    description: "Report problems but never fail the job (for a soft rollout)"
+    default: "false"
+  diff-against:
+    description: "Optional git ref; if the contract changed since this ref, classify the change and fail on an unbumped breaking change"
+    default: ""
+outputs:
+  passed:
+    description: "'true' when the data met the contract"
+    value: ${{ steps.validate.outputs.passed }}
+runs:
+  using: "composite"
+  steps:
+    - name: Install contract-guard
+      shell: bash
+      run: python -m pip install --quiet "${{ github.action_path }}[parquet]"
+    - name: Check contract changes
+      if: inputs.diff-against != ''
+      shell: bash
+      run: |
+        if git cat-file -e "${{ inputs.diff-against }}:${{ inputs.contract }}" 2>/dev/null; then
+          git show "${{ inputs.diff-against }}:${{ inputs.contract }}" > "$RUNNER_TEMP/old_contract.yml"
+          contract-guard diff "$RUNNER_TEMP/old_contract.yml" "${{ inputs.contract }}" -f markdown | tee -a "$GITHUB_STEP_SUMMARY"
+          contract-guard diff "$RUNNER_TEMP/old_contract.yml" "${{ inputs.contract }}"
+        else
+          echo "contract is new since ${{ inputs.diff-against }}: nothing to compare"
+        fi
+    - name: Validate data
+      id: validate
+      shell: bash
+      run: |
+        set +e
+        extra=""
+        [ "${{ inputs.warn-only }}" = "true" ] && extra="--warn-only"
+        contract-guard validate -c "${{ inputs.contract }}" ${{ inputs.data }} -f "${{ inputs.format }}" $extra
+        code=$?
+        if [ -n "${{ inputs.junit-file }}" ]; then
+          contract-guard validate -c "${{ inputs.contract }}" ${{ inputs.data }} -f junit -o "${{ inputs.junit-file }}" --warn-only > /dev/null
+        fi
+        [ $code -eq 0 ] && echo "passed=true" >> "$GITHUB_OUTPUT" || echo "passed=false" >> "$GITHUB_OUTPUT"
+        exit $code

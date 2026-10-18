@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-contract-guard"
+version = "1.0.0"
+description = "Data contracts as YAML: validate CSV/Parquet/JSONL in CI, draft contracts from data, and catch breaking schema changes before they ship."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Ashok Reddy" }]
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.0", "PyYAML>=6.0"]
+keywords = ["data contracts", "data quality", "data engineering", "schema", "ci"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Database",
+  "Intended Audience :: Developers",
+]
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=14"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.10", "types-PyYAML", "pandas-stubs", "pyarrow>=14"]
+
+[project.scripts]
+contract-guard = "contractguard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/AshokReddy010/data-contract-guard"
+Playground = "https://ashokreddy010.github.io/data-contract-guard/"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501", "B023"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = false
