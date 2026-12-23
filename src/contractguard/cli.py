@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
 def _validate(args: argparse.Namespace) -> int:
     contract = load_contract(args.contract)
     stamp = args.as_of or os.environ.get("CONTRACT_GUARD_AS_OF")
-    as_of = datetime.fromisoformat(stamp) if stamp else datetime.now(timezone.utc)
+    as_of = datetime.fromisoformat(stamp) if stamp else datetime.now(UTC)
     outputs, failed = [], False
     for path in args.data:
         report = validate(read_data(path, args.data_format), contract, as_of=as_of, source=path)

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pandas as pd
@@ -60,7 +60,7 @@ def validate(
 ) -> ValidationReport:
     """Every check in the contract, in a stable order: dataset shape, then each column, then the rules."""
     results: list[CheckResult] = []
-    results += _dataset_checks(df, contract, as_of or datetime.now(timezone.utc))
+    results += _dataset_checks(df, contract, as_of or datetime.now(UTC))
     for col in contract.columns:
         results += _column_checks(df, col)
     for rule in contract.rules:

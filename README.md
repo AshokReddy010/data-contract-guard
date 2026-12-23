@@ -1,7 +1,7 @@
 # Data Contract Guard
 
 [![ci](https://github.com/AshokReddy010/data-contract-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/AshokReddy010/data-contract-guard/actions/workflows/ci.yml)
-![python](https://img.shields.io/badge/python-3.10%20%7C%203.12%20%7C%203.13-blue)
+![python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
 **Data contracts as YAML, enforced in CI before bad data reaches anyone downstream.**
@@ -158,7 +158,7 @@ ruff check . && ruff format --check . && mypy src && pytest --cov=contractguard
 python playground/build.py   # writes playground/site/ for the live demo
 ```
 
-CI runs lint, format, type checks and tests on Python 3.10, 3.12 and 3.13, builds the wheel, and runs the action against the examples.
+CI runs lint, format, type checks and tests on Python 3.11, 3.12 and 3.13, builds the wheel, and runs the action against the examples.
 
 ## Scope and limits
 
