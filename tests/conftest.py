@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -6,7 +6,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
-AS_OF = datetime(2026, 10, 18, tzinfo=timezone.utc)
+AS_OF = datetime(2026, 10, 18, tzinfo=UTC)
 
 
 @pytest.fixture

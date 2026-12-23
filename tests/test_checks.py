@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -105,7 +105,7 @@ def test_freshness():
         dataset_checks={"freshness": {"column": "at", "max_age_days": 3}},
     )
     assert run(c, df).ok
-    stale = run(c, df, as_of=datetime(2026, 10, 25, tzinfo=timezone.utc))
+    stale = run(c, df, as_of=datetime(2026, 10, 25, tzinfo=UTC))
     assert failing(stale) == {("at", "freshness")}
     assert "9.0 days old" in next(x for x in stale.results if x.check == "freshness").message
 
